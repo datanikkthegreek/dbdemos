@@ -23,7 +23,7 @@ def bundle(conf, demo_path_in_repo):
 
     bundler.add_bundle(demo_path_in_repo)
     # Run the jobs (only if there is a new commit since the last time, or failure, or force execution)
-    bundler.start_and_wait_bundle_jobs(force_execution = False, skip_execution=True)
+    bundler.start_and_wait_bundle_jobs(force_execution = True, skip_execution=False)
     packager = Packager(conf, bundler)
     packager.package_all()
 
@@ -45,20 +45,21 @@ conf = load_conf("local_conf_azure.json")
 #This will create the bundle and save it in the local ./bundles and ./minisite folder.
 #change the path with your demo path in the https://github.com/databricks/field-demo repo (your fork)
 try:
-    bundle(conf, "product_demos/Data-Science/mlops-end2end")
+    bundle(conf, "demo-manufacturing/lakehouse-iot-platform")
 except Exception as e:
     print(f"Failure building the job: {e}")
     raise e
-
+#/Workspace/Users/nikolaos.servos@databricks.com/dbdemos-notebooks/demo-manufacturing/lakehouse-iot-platform/_resources/bundle_config
 # Now that your demo is packaged, we can install it & test.
 # We recommend testing in a new workspace so that you have a fresh install
 # Load the conf for the workspace where you want to install the demo:
 conf = load_conf("local_conf_azure.json")
 
 import dbdemos
+
 try:
     #Install your demo in a given folder:
-    dbdemos.install("mlops-end2end", "/Users/quentin.ambard@databricks.com/test_install_quentin", True, conf.username,
+    dbdemos.install("lakehouse-iot-platform", "/Users/nikolaos.servos@databricks.com/dbdemos-notebooks", True, conf.username,
                     conf.pat_token, conf.workspace_url, cloud="AZURE", start_cluster = False)
     #Check if the init job is successful:
     dbdemos.check_status("sql-ai-functions", conf.username, conf.pat_token, conf.workspace_url, cloud="AWS")

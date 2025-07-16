@@ -70,6 +70,7 @@ class JobBundler:
         config_path = self.conf.get_repo_path()+"/"+bundle_path+"/"+config_path
 
         file = self.db.get("2.0/workspace/export", {"path": config_path, "format": "SOURCE", "direct_download": False})
+        print(file)
         if "content" not in file:
             raise Exception(f"Couldn't download bundle file: {config_path}. Check your bundle path if you added it manualy.")
         content = base64.b64decode(file['content']).decode('utf8')
@@ -105,7 +106,8 @@ class JobBundler:
 
     def reset_staging_repo(self, skip_pull = False):
         repo_path = self.conf.get_repo_path()
-        print(f"Cloning repo { self.conf.repo_url} and pulling last content under {repo_path}...")
+        print(f"Cloning repo {self.conf.repo_url} and pulling last content under {repo_path}...")
+        """
         repos = self.db.get("2.0/repos", {"path_prefix": repo_path})
         print(repos)
         repos = repos['repos']
@@ -121,6 +123,7 @@ class JobBundler:
             if 'error_code' in r :
                 raise Exception(f"Couldn't pull the repo: {r}. Please solve conflict or delete repo before.")
             self.head_commit_id = r['head_commit_id']
+        """
         self.staging_reseted = True
 
     def start_and_wait_bundle_jobs(self, force_execution: bool = False, skip_execution: bool = False, recreate_jobs: bool = False):
@@ -148,7 +151,8 @@ class JobBundler:
         return response.json()['sha']
     
     def run_bundle_jobs(self, force_execution: bool = False, skip_execution = False):
-        head_commit = self.get_head_commit()
+        if not force_execution:
+            head_commit = self.get_head_commit()
         with ThreadPoolExecutor(max_workers=10) as executor:
             def run_job(demo_conf):
                 if demo_conf.job_id is not None:
